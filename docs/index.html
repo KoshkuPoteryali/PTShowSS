@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PTs — Pro Theater Show v1.4 [Owl] | Operator Manual</title>
+  <style>
+    :root {
+      --bg: #121315; --panel: #181a1d; --card: #222529; --border: #2d3139;
+      --text: #e6e8ec; --muted: #9aa0a6; --accent: #ff8c00; --cyan: #00d2ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .container {
+      max-width: 760px; width: 100%; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 4px; padding: 36px;
+    }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--accent); border: 1px solid var(--accent);
+      padding: 4px 10px; border-radius: 2px; margin-bottom: 16px;
+    }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); font-size: 15px; line-height: 1.5; margin-bottom: 28px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin-bottom: 28px;
+    }
+    .card {
+      display: block; text-decoration: none; color: var(--text);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 3px; padding: 20px; transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .card-title {
+      font-size: 17px; font-weight: 600; margin-bottom: 6px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-arrow { color: var(--accent); }
+    .card-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .footer {
+      border-top: 1px solid var(--border); padding-top: 18px;
+      display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px;
+    }
+    .footer a { color: var(--cyan); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="badge">PTs v1.4 [Owl] • Documentation</div>
+    <h1>PTs — Pro Theater Show</h1>
+    <p class="subtitle">
+      Official operator manual (21 chapters + reference). Choose your preferred language:<br>
+      Официальное руководство оператора (21 глава и справочник). Выберите язык:
+    </p>
+    <div class="grid">
+      <a class="card" href="PTs_Manual_EN_v1.4.html">
+        <div class="card-title"><span>🇬🇧 English Manual</span><span class="card-arrow">→</span></div>
+        <p class="card-desc">Complete interactive operator guide for PTs v1.4 [Owl]: Quick Start, Audio Matrix, DSP, MIDI/OSC, Timecode, Web Remote &amp; Shortcuts.</p>
+      </a>
+      <a class="card" href="PTs_Manual_RU_v1.4.html">
+        <div class="card-title"><span>🇷🇺 Русское руководство</span><span class="card-arrow">→</span></div>
+        <p class="card-desc">Полное интерактивное руководство оператора PTs v1.4 [Owl]: быстрый старт, матрица выходов, DSP, MIDI/OSC, таймкод, веб-пульт и шорткаты.</p>
+      </a>
+    </div>
+    <div class="footer">
+      <a href="https://github.com/KoshkuPoteryali/PTShowSS">GitHub Repository</a>
+      <a href="https://github.com/KoshkuPoteryali/PTShowSS/releases/latest">Download v1.4 [Owl]</a>
+      <a href="https://github.com/KoshkuPoteryali/PTShowSS/blob/main/CHANGELOG.md">Changelog</a>
+    </div>
+  </main>
+</body>
+</html>
