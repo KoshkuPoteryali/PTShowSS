@@ -1,0 +1,19 @@
+name: Feature Request / Предложение идеи
+description: Suggest a new cue type, shortcut, or workflow improvement / Предложить новую функцию или улучшение
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Theater / Live Show Use Case | Сценарий на спектакле или репетиции
+      description: What task are you trying to solve during rehearsal or live performance?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution / Предлагаемое решение
+      description: How would you like PTs to handle this?
+    validations:
+      required: true

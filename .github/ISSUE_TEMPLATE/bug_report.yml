@@ -1,0 +1,39 @@
+name: Bug Report / Отчёт об ошибке
+description: Report a bug, crash, or audio dropout / Сообщить об ошибке, вылете или дропауте
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve **PTs (Pro Theater Show)**!
+        Спасибо за помощь в улучшении **PTs (Pro Theater Show)**!
+  - type: input
+    id: version
+    attributes:
+      label: PTs Version / Версия PTs
+      description: e.g. v1.4 [Owl] (Setup or Portable)
+      placeholder: "v1.4 [Owl]"
+    validations:
+      required: true
+  - type: input
+    id: os_audio
+    attributes:
+      label: Windows Version & Audio Interface / ОС и аудиоинтерфейс
+      description: e.g. Windows 11 x64, Focusrite Scarlett 18i20 (ASIO) / WASAPI
+      placeholder: "Windows 11 x64, ASIO"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / Что произошло?
+      description: Clear description of the issue and steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Live Show Log (optional) / Журнал показа (если есть)
+      description: You can export it via Tools -> Live Show Log -> EXPORT .LOG and attach or paste relevant lines.
+      render: text
