@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Справочник Debug Console и CLI — PTs 1.5.0</title>
+<style>
+:root {
+  --bg: #121315; --panel: #181a1d; --panel2: #1f2227;
+  --text: #e6ebf2; --muted: #98a2b3; --line: #2d3139;
+  --accent: #ff8c00; --cyan: #00d2ff; --code: #0e1013;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15.5px/1.65 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, kbd, pre { font-family: "Cascadia Code", Consolas, monospace; }
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(18, 19, 21, .96); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+.topbar-inner {
+  max-width: 1260px; margin: 0 auto; padding: 12px 24px;
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.brand:hover { text-decoration: none; }
+.brand-badge {
+  display: inline-grid; place-items: center;
+  width: 36px; height: 34px; border-radius: 4px;
+  background: #1b1e23; border: 1px solid rgba(255,140,0,.55);
+  color: var(--accent); font-weight: 700; font-size: 14px;
+}
+.brand-title { font-weight: 600; font-size: 15px; line-height: 1.2; }
+.brand-sub { color: var(--muted); font-size: 12px; }
+.topnav { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.topnav a { color: #cfd6e0; padding: 6px 11px; border-radius: 4px; font-size: 14px; }
+.topnav a:hover { background: rgba(255,255,255,.06); text-decoration: none; }
+.topnav a.active { background: rgba(255,140,0,.16); color: #ffb347; border: 1px solid rgba(255,140,0,.35); }
+.layout {
+  max-width: 1260px; margin: 0 auto; padding: 28px 24px 64px;
+  display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 26px; align-items: start;
+}
+.sidebar {
+  position: sticky; top: 76px; max-height: calc(100vh - 98px); overflow: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 16px;
+}
+.sidebar h2 {
+  margin: 0 0 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted);
+}
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar li { margin: 2px 0; }
+.sidebar a { display: block; padding: 4px 8px; border-radius: 3px; color: #c7d0dd; font-size: 13px; }
+.sidebar a:hover { background: var(--panel2); text-decoration: none; color: #fff; }
+.sidebar ul ul { margin-left: 10px; }
+.sidebar ul ul a { font-size: 12.5px; color: var(--muted); }
+main { min-width: 0; }
+.doc-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+}
+.doc-head {
+  padding: 24px 32px 20px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, #1b1e24, #14161a);
+}
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+.doc-head h1 { margin: 0; font-size: 27px; line-height: 1.25; }
+.doc-head p { margin: 6px 0 0; color: var(--muted); }
+.doc-body { padding: 26px 32px 36px; }
+.markdown-body { overflow-wrap: anywhere; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.6em 0 .6em; scroll-margin-top: 84px; }
+h2 { font-size: 21px; padding-top: .6em; border-top: 1px solid var(--line); color: #ffb347; }
+h3 { font-size: 17px; color: #f0f4fa; }
+code { background: var(--code); border: 1px solid var(--line); border-radius: 3px; padding: .1em .34em; font-size: .88em; color: #ffd08a; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; overflow: auto; font-size: 13px; }
+pre code { background: none; border: 0; padding: 0; color: #e2e8f0; }
+blockquote {
+  margin: 1em 0; padding: 10px 16px; background: rgba(255,140,0,.07);
+  border: 1px solid rgba(255,140,0,.22); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0;
+}
+table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+thead { background: var(--panel2); }
+.doc-footer {
+  margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 13px; display: flex; gap: 12px; flex-wrap: wrap;
+}
+.doc-footer .spacer { margin-left: auto; }
+.hero {
+  background: linear-gradient(135deg, #1b1f26 0%, #121419 65%, #231910 100%);
+  border: 1px solid var(--line); border-radius: 4px; padding: 30px 34px; margin-bottom: 22px;
+}
+.hero .version {
+  display: inline-block; margin-bottom: 10px; padding: 3px 10px; border-radius: 3px;
+  border: 1px solid rgba(255,140,0,.45); background: rgba(255,140,0,.12); color: #ffb347;
+  font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700;
+}
+.hero h1 { margin: 0 0 8px; font-size: 29px; }
+.hero p { margin: 0; color: #b7c2d1; max-width: 780px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card {
+  display: block; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 4px; padding: 20px 22px; color: var(--text); transition: border-color .12s ease;
+}
+.card:hover { text-decoration: none; border-color: var(--accent); }
+.card h3 { margin: 0 0 6px; font-size: 17px; color: #fff; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+.card .card-lang {
+  display: inline-block; margin-bottom: 10px; padding: 2px 8px; border-radius: 3px;
+  background: rgba(0,210,255,.12); border: 1px solid rgba(0,210,255,.32); color: var(--cyan);
+  font-size: 11px; font-weight: 700; letter-spacing: .06em;
+}
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 22px; }
+.info { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 18px 20px; }
+.info h3 { margin: 0 0 8px; font-size: 15px; color: #ffb347; }
+.info p, .info ul { margin: 0; color: var(--muted); font-size: 14px; }
+.info ul { padding-left: 1.2em; }
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; max-height: none; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="index.html">
+    <span class="brand-badge">PTs</span>
+    <span><span class="brand-title">Pro Theatre Show</span><br><span class="brand-sub">Version 1.5.0 [Lyrebird]</span></span>
+  </a>
+  <nav class="topnav"><a href="index.html">Документация</a><a href="PTs_UserGuide_v1.5.html">Руководство (RU/EN)</a><a href="Debug_Console_Guide_RU.html" class="active">Debug Console</a><a href="CHANGELOG.html">Что нового (1.5)</a></nav>
+</div></header>
+<div class="layout">
+  <aside class="sidebar"><h2>Содержание</h2><ul><li><a href="#1-зачем-нужен-терминал-и-какие-возможности-он-открывает">1. Зачем нужен терминал и какие возможности он открывает</a><ul><li><a href="#возможности-для-диагностики-на-площадке-и-в-репетиции">Возможности для диагностики на площадке и в репетиции</a></li><li><a href="#возможности-для-удалённой-работы-и-техподдержки">Возможности для удалённой работы и техподдержки</a></li></ul></li><li><a href="#2-способы-запуска-и-управление-консолью">2. Способы запуска и управление консолью</a><ul><li><a href="#вариант-а-встроенная-консоль-в-окне-live-show-log">Вариант А: Встроенная консоль в окне Live Show Log</a></li><li><a href="#горячие-клавиши-командной-строки-ui">Горячие клавиши командной строки (UI)</a></li><li><a href="#вариант-б-нативный-repl-терминал-windows-console">Вариант Б: Нативный REPL-терминал Windows (--console)</a></li></ul></li><li><a href="#3-защита-спектакля-fedorwall-и-флаг-force">3. Защита спектакля (FedorWall) и флаг --force</a></li><li><a href="#4-полный-справочник-команд">4. Полный справочник команд</a><ul><li><a href="#41-диагностика-и-логи-diagnostics">4.1. Диагностика и логи (Diagnostics)</a></li><li><a href="#42-аудио-движок-audio">4.2. Аудио-движок (Audio)</a></li><li><a href="#43-плейлист-и-кью-cues">4.3. Плейлист и кью (Cues)</a></li><li><a href="#44-внешние-протоколы-protocols">4.4. Внешние протоколы (Protocols)</a></li><li><a href="#45-резервирование-pts-synclink-20-protocols">4.5. Резервирование PTs SyncLink 2.0 (Protocols)</a></li><li><a href="#46-macros-cue-и-таргетинг-окон-windows-v1442">4.6. Macros Cue и таргетинг окон Windows (v1.4.42)</a></li><li><a href="#47-dsp-эффекты-cue-fx-rack-и-master-output-dsp-v1445">4.7. DSP-эффекты (Cue FX Rack и Master Output DSP) (v1.4.45)</a></li><li><a href="#48-сайдчейн-дакинг-sidechain-to-v1452">4.8. Сайдчейн-дакинг (Sidechain TO) (v1.4.52)</a></li></ul></li><li><a href="#5-практические-сценарии-playbooks">5. Практические сценарии (Playbooks)</a><ul><li><a href="#сценарий-1-щелчки-или-xrun-на-репетиции">Сценарий 1: Щелчки или xrun на репетиции</a></li><li><a href="#сценарий-2-проверка-связи-с-yamaha-ql5-tf5-и-световым-пультом-до-начала-репетиции">Сценарий 2: Проверка связи с Yamaha QL5 / TF5 и световым пультом до начала репетиции</a></li><li><a href="#сценарий-3-инспекция-во-время-спектакля-fedorwall-включён">Сценарий 3: Инспекция во время спектакля (FedorWall включён)</a></li><li><a href="#сценарий-4-сбор-отчёта-для-удалённой-поддержки">Сценарий 4: Сбор отчёта для удалённой поддержки</a></li><li><a href="#сценарий-5-проверка-pts-synclink-20-два-компьютера-или-локальный-тест-в-двух-окнах">Сценарий 5: Проверка PTs SyncLink 2.0 (два компьютера или локальный тест в двух окнах)</a></li><li><a href="#сценарий-6-управление-и-диагностика-webremote-20-web">Сценарий 6: Управление и диагностика WebRemote 2.0 (web)</a></li></ul></li><li><a href="#6-правило-развития-консоли-для-разработчиков-и-агентов">6. Правило развития консоли (для разработчиков и агентов)</a></li></ul></aside>
+  <main><section class="doc-card">
+    <div class="doc-head">
+      <div class="eyebrow">PTs 1.5.0 [Lyrebird] &bull; Консоль</div>
+      <h1>Справочник Debug Console и CLI</h1>
+      <p>Инженерный терминал и удалённая диагностика PTs 1.5.0 [Lyrebird]</p>
+    </div>
+    <div class="doc-body">
+      <article class="markdown-body"><h1 id="руководство-по-отладочной-консоли-и-терминалу-pts-pro-theater-show">Руководство по отладочной консоли и терминалу PTs (Pro Theater Show)</h1>
+<blockquote>
+<p><strong>Актуальная версия:</strong> PTs <code>1.4.35+ [Owl]</code><br />
+<strong>Модули реализации:</strong> <code>Source/Services/DebugConsoleService.{h,cpp}</code>, <code>Source/Services/NativeConsoleBridge.{h,cpp}</code>, <code>Source/Services/DebugConsoleCommands.{h,cpp}</code>, <code>Source/LogViewer.h</code></p>
+</blockquote>
+<hr />
+<h2 id="1-зачем-нужен-терминал-и-какие-возможности-он-открывает">1. Зачем нужен терминал и какие возможности он открывает</h2>
+<p>В PTs встроен единый инженерный терминал, работающий в двух синхронизированных точках входа: прямо в окне <strong>Live Show Log</strong> и в системной консоли Windows (<strong><code>--console</code></strong>). Все команды исполняются строго на UI Message Thread и <strong>никогда не блокируют real-time аудиопоток</strong>.</p>
+<h3 id="возможности-для-диагностики-на-площадке-и-в-репетиции">Возможности для диагностики на площадке и в репетиции</h3>
+<ul>
+<li><strong>Мгновенный «рентген» состояния шоу:</strong> одной командой <code>status</code> или <code>audio status</code> видно текущее аудиоустройство, частоту дискретизации, размер буфера, задержки, число дропаутов (<code>xrun</code>), статус <code>FedorWall</code>, <code>SyncLink</code>, <code>WebRemote</code> и состояние всех подключённых протоколов — без обхода 5–6 окон настроек.</li>
+<li><strong>Поиск причин щелчков и провалов звука:</strong> команда <code>audio xrun</code> раскладывает общие дропауты на 6 точных источников (<code>Driver XRuns</code>, <code>Render Overruns</code>, <code>Driver Stalls</code>, <code>Stream Underruns</code>, <code>Crossfade Underruns</code>), а <code>audio cache</code> и <code>sysinfo</code> сразу показывают объём RAM-кэша предзагрузки, работу от батареи и разрешение системного таймера Windows.</li>
+<li><strong>Пусконаладка внешнего оборудования без создания лишних кью:</strong> из консоли можно напрямую отправить тестовый пакет в световой пульт по <strong>OSC</strong> (<code>osc send</code>), в <strong>Yamaha QL5 / CL / TF5</strong> по TCP <strong>RCP</strong> (<code>rcp send</code>) или на <strong>MIDI</strong>-порт (<code>midi send</code>) и сразу увидеть ответ пульта в том же окне.</li>
+<li><strong>Безопасная инспекция прямо во время спектакля:</strong> все <code>Read-Only</code> команды работают даже при включённой защите <strong>FedorWall</strong> — можно проверить нагрузку, кэш, активные кью и ошибки, не снимая блокировку и не рискуя остановить шоу.</li>
+<li><strong>Диагностика раннего старта и сбоев UI:</strong> запуск с флагом <code>--console</code> подключает синхронный вывод <code>AppLogger</code> ещё до появления главного окна, благодаря чему события инициализации аудио/MIDI и ошибки до остановки UI не теряются.</li>
+</ul>
+<h3 id="возможности-для-удалённой-работы-и-техподдержки">Возможности для удалённой работы и техподдержки</h3>
+<ul>
+<li><strong>Один диагностический отчёт вместо десятков скриншотов:</strong> оператор на площадке нажимает <code>Ctrl + \``, вводит </code>diag dump desktop<code>(или</code>diag dump clipboard<code>) — и через секунду отправляет инженеру/разработчику один текстовый файл </code>PTs_Diag_YYYYMMDD_HHMMSS.txt` со снимком системы, аудио-интерфейсов, матрицы выходов, RAM-кэша, активных кью, всех слотов OSC/MIDI/RCP, статуса SyncLink/WebRemote и последних 60 ошибок.</li>
+<li><strong>Быстрая удалённая поддержка через AnyDesk / RustDesk / RDP / TeamViewer:</strong> при плохом интернете или маленьком экране проще и надёжнее ввести 2–3 текстовые команды в консоли (которые копируются и воспроизводятся однозначно), чем перебирать меню мышью с задержкой.</li>
+<li><strong>Работа на втором мониторе или в отдельном терминальном сеансе:</strong> окно <code>Live Show Log</code> выносится на сервисный монитор инженера, а вывод в нативном терминале (<code>--console</code>) синхронизирован с UI в обе стороны (<code>[UI] &gt; ...</code> и <code>[TTY] &gt; ...</code>).</li>
+<li><strong>Интеграция с автоматизацией и скриптами запуска:</strong> CLI-флаги <code>--console</code>, <code>--open-log</code>, <code>--project &quot;&lt;путь&gt;&quot;</code> позволяют создавать готовые диагностические ярлыки и батники для площадки (например, запуск шоу сразу с открытой консолью диагностики).</li>
+</ul>
+<hr />
+<h2 id="2-способы-запуска-и-управление-консолью">2. Способы запуска и управление консолью</h2>
+<h3 id="вариант-а-встроенная-консоль-в-окне-live-show-log">Вариант А: Встроенная консоль в окне <code>Live Show Log</code></h3>
+<ul>
+<li><strong>Быстрый хоткей:</strong> нажмите <strong><code>Ctrl + \``** (в русской раскладке — **</code>Ctrl + Ё<code>**; клавишу можно переназначить в </code>Setup -&gt; Global Settings -&gt; Hotkeys -&gt; Debug Console<code>) в главном окне PTs. Окно </code>Live Show Log<code> мгновенно откроется в режиме **</code>CONSOLE`</strong> с фокусом в командной строке.</li>
+<li><strong>Переключатель режимов в верхней панели:</strong>
+<ul>
+<li><strong><code>EVENTS TABLE</code></strong> — классическая таблица событий по колонкам (<code>TIME</code>, <code>CAT</code>, <code>EVENT</code>, <code>MESSAGE</code>).</li>
+<li><strong><code>CONSOLE</code></strong> — моноширинный терминал (<code>Consolas</code>) с живым цветным потоком логов, многострочными ответами команд и свободным выделением/копированием текста мышью (<code>Ctrl+C</code>).</li>
+</ul>
+</li>
+<li><strong>Фильтр <code>CMD</code>:</strong> включает/отключает отображение записей командной консоли наравне с <code>CUE</code>, <code>AUD</code>, <code>OSC</code>, <code>RCP</code>, <code>MIDI</code>, <code>WEB</code>, <code>SCHED</code>, <code>SYS</code>, <code>ERR!</code>.</li>
+<li><strong>Постоянная строка ввода внизу окна</strong> работает в обоих режимах (при отправке команды из <code>EVENTS TABLE</code> окно автоматически переключится в <code>CONSOLE</code>, чтобы ответ сразу был виден).</li>
+</ul>
+<h3 id="горячие-клавиши-командной-строки-ui">Горячие клавиши командной строки (UI)</h3>
+<table>
+<thead>
+<tr>
+<th>Клавиша</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Enter</code></td>
+<td>Выполнить команду</td>
+</tr>
+<tr>
+<td><code>Tab</code></td>
+<td>Контекстное автодополнение (имена команд, подкоманды, номера кью, индексы слотов); при нескольких вариантах печатает список совпадений</td>
+</tr>
+<tr>
+<td><code>↑</code> / <code>↓</code></td>
+<td>Навигация по истории введённых команд (хранятся последние 200 команд)</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>Очистить текущую строку ввода</td>
+</tr>
+</tbody>
+</table>
+<h3 id="вариант-б-нативный-repl-терминал-windows-console">Вариант Б: Нативный REPL-терминал Windows (<code>--console</code>)</h3>
+<p>При обычном запуске <code>PTs_1.4.exe</code> двойным кликом системное чёрное окно <strong>не открывается</strong>.<br />
+Для запуска с системной консолью передайте флаг <code>--console</code> (или <code>-c</code>):</p>
+<pre><code class="language-powershell"># Запуск из PowerShell / CMD с подключением к текущему терминалу (UTF-8 + ANSI-цвета)
+.\PTs_1.4.exe --console
+
+# Запуск с открытием конкретного проекта и нативным терминалом
+.\PTs_1.4.exe --console --project &quot;D:\Shows\Hamlet\Hamlet.ptsh&quot;
+
+# Запуск с автоматическим открытием окна Live Show Log в режиме Console
+.\PTs_1.4.exe --open-log &quot;D:\Shows\Hamlet\Hamlet.ptsh&quot;
+</code></pre>
+<ul>
+<li>Если <code>PTs_1.4.exe --console</code> запущен из PowerShell/CMD/Windows Terminal, он подключается к этому окну (<code>AttachConsole</code>).</li>
+<li>Если запущен из ярлыка с параметром <code>--console</code>, автоматически создаётся отдельное консольное окно <code>PTs Debug Console</code> (<code>AllocConsole</code>).</li>
+<li>Команды можно вводить прямо в системном терминале — ответы появляются и в нём, и в окне <code>Live Show Log</code>. При закрытии главного окна PTs поток <code>stdin</code> прерывается мгновенно без зависаний.</li>
+</ul>
+<hr />
+<h2 id="3-защита-спектакля-fedorwall-и-флаг-force">3. Защита спектакля (FedorWall) и флаг <code>--force</code></h2>
+<p>Каждая команда (и подкоманда) в консоли имеет уровень доступа:</p>
+<ul>
+<li><strong><code>ReadOnly</code></strong> — только чтение состояния, логов и диагностических снимков. <strong>Работает всегда</strong>, даже при включённом <code>FedorWall</code> (<code>isPlaylistLocked = true</code>).</li>
+<li><strong><code>Active</code></strong> — меняет состояние воспроизведения/аудио или отправляет пакеты во внешнее оборудование (<code>go</code>, <code>stop</code>, <code>fade</code>, <code>audio restart</code>, <code>osc send</code>, <code>midi send</code>, <code>rcp send</code>).</li>
+</ul>
+<p>Когда включён <strong>FedorWall</strong>:</p>
+<ol>
+<li>Слева от строки ввода появляется оранжевый индикатор <strong><code>LOCKED &gt;</code></strong>.</li>
+<li>Любая <code>Active</code>-команда <strong>блокируется</strong> с предупреждением и записью <code>CMD | BLOCKED</code> в лог.</li>
+<li>Если инженер осознанно хочет выполнить активную команду без снятия <code>FedorWall</code>, можно добавить флаг <strong><code>--force</code></strong> (или <strong><code>-f</code></strong>) в любом месте строки:</li>
+</ol>
+<pre><code class="language-text">&gt; stop all
+  [BLOCKED by FedorWall] Active command 'stop' is blocked while Show Lock is enabled.
+  Unlock FedorWall or re-run with '--force' if you are certain.
+
+&gt; stop all --force
+  Triggered STOP ALL.
+</code></pre>
+<blockquote>
+<p>Каждое выполнение с <code>--force</code> обязательно записывается в <code>ShowLog_*.txt</code> с меткой <strong><code>CMD | FORCE_EXEC</code></strong> и источником (<code>UI</code> или <code>TTY</code>) для прозрачного разбора инцидентов.</p>
+</blockquote>
+<hr />
+<h2 id="4-полный-справочник-команд">4. Полный справочник команд</h2>
+<p>Аргументы с пробелами берутся в двойные или одинарные кавычки (<code>&quot;...&quot;</code> / <code>'...'</code>).</p>
+<h3 id="41-диагностика-и-логи-diagnostics">4.1. Диагностика и логи (<code>Diagnostics</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Доступ</th>
+<th>Описание и примеры</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>help [cmd]</code> (алиасы: <code>?</code>, <code>h</code>)</td>
+<td><code>ReadOnly</code></td>
+<td>Список всех команд по категориям или подробная справка по команде.&lt;br&gt;Пример: <code>help</code>, <code>help osc</code>, <code>help audio</code></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>ReadOnly</code></td>
+<td>Единая сводка здоровья: версия PTs, текущий проект/Hub, статус FedorWall, число кью и играющих кью, основной аудио-слот, дропауты, SyncLink, WebRemote, сводка протоколов.</td>
+</tr>
+<tr>
+<td><code>sysinfo</code></td>
+<td><code>ReadOnly</code></td>
+<td>Снимок системы: ОС, модель CPU и число ядер, общая/свободная RAM, питание (сеть AC / батарея + предупреждение о троттлинге), разрешение таймера ОС.</td>
+</tr>
+<tr>
+<td><code>diag dump [clipboard|desktop]</code></td>
+<td><code>ReadOnly</code></td>
+<td>Полный диагностический отчёт (система + аудио + xrun + матрица + RAM-кэш + протоколы + активные кью + последние 60 ошибок/аудио-логов).&lt;br&gt;Примеры:&lt;br&gt;• <code>diag dump</code> — вывести прямо в консоль&lt;br&gt;• <code>diag dump clipboard</code> — скопировать в буфер обмена&lt;br&gt;• <code>diag dump desktop</code> — сохранить <code>PTs_Diag_YYYYMMDD_HHMMSS.txt</code> на Рабочий стол</td>
+</tr>
+<tr>
+<td><code>log tail [N] [cat]</code></td>
+<td><code>ReadOnly</code></td>
+<td>Показать последние <code>N</code> записей лога (по умолчанию <code>25</code>, максимум <code>500</code>), опционально отфильтровав по категории (<code>AUDIO</code>, <code>CUE</code>, <code>OSC</code>, <code>MIDI</code>, <code>RCP</code>, <code>WEB</code>, <code>SYS</code>, <code>ERR</code>, <code>CMD</code>).&lt;br&gt;Примеры: <code>log tail 50</code>, <code>log tail 30 AUDIO</code>, <code>log tail ERR</code></td>
+</tr>
+<tr>
+<td><code>log clear</code></td>
+<td><code>ReadOnly</code></td>
+<td>Очистить кольцевой буфер <code>AppLogger</code> в памяти (файл <code>ShowLog_*.txt</code> на диске не затрагивается).</td>
+</tr>
+<tr>
+<td><code>clear</code> (алиас: <code>cls</code>)</td>
+<td><code>ReadOnly</code></td>
+<td>Очистить экран консоли (буфер и файл логов на диске сохраняются).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-аудио-движок-audio">4.2. Аудио-движок (<code>Audio</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Доступ</th>
+<th>Описание и примеры</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>audio status</code> (или <code>audio devices</code>)</td>
+<td><code>ReadOnly</code></td>
+<td>Master Gain (дБ), статус Mute/Standby, статус PFL, предупреждения watchdog и подробный список всех <code>PhysicalAudioDeviceSlot</code> (драйвер ASIO/WASAPI, sample rate, размер буфера в сэмплах и мс, выходная задержка, число каналов, статус <code>[DEVICE LOST]</code>).</td>
+</tr>
+<tr>
+<td><code>audio xrun</code> (или <code>audio dropouts</code>)</td>
+<td><code>ReadOnly</code></td>
+<td>Детальная разбивка всех 6 атомарных счётчиков дропаутов (<code>Total</code>, <code>Driver XRuns</code>, <code>Render Overruns</code>, <code>Driver Stalls</code>, <code>Stream Underruns</code>, <code>Crossfade Underruns</code>) и <code>Last Dropout Source</code>.</td>
+</tr>
+<tr>
+<td><code>audio matrix</code> (или <code>audio outputs</code>)</td>
+<td><code>ReadOnly</code></td>
+<td>Полный список выходных полос <code>MasterOutputPatchSnapshot</code>: имя, слот устройства, аппаратный канал, Trim (дБ), задержка (мс), <code>[MUTE]</code>, <code>[INV]</code>, а также параметры стереопары <code>PFL</code>.</td>
+</tr>
+<tr>
+<td><code>audio cache</code> (или <code>audio preload</code>)</td>
+<td><code>ReadOnly</code></td>
+<td>Состояние двухпроходного RAM-кэша предзагрузки: поколение кэша (<code>preloadGeneration</code>), число закэшированных голов (<code>~2.8s</code>), число полностью загруженных треков и суммарный объём в МБ.</td>
+</tr>
+<tr>
+<td><code>audio reset-xrun</code></td>
+<td><code>Active</code></td>
+<td>Сбросить все счётчики дропаутов и базовые значения xrun в <code>0</code>.</td>
+</tr>
+<tr>
+<td><code>audio restart</code></td>
+<td><code>Active</code></td>
+<td>Мягкий перезапуск аудио-слотов (<code>softRestartAudioDevices</code>) с сохранением и возобновлением активного воспроизведения.</td>
+</tr>
+<tr>
+<td><code>audio pfl [stop | &lt;cue&gt;]</code></td>
+<td><code>Active</code></td>
+<td>Запустить PFL-прослушку указанного кью или остановить текущую прослушку.&lt;br&gt;Примеры: <code>audio pfl 5</code>, <code>audio pfl Q12</code>, <code>audio pfl stop</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-плейлист-и-кью-cues">4.3. Плейлист и кью (<code>Cues</code>)</h3>
+<p>Идентификатор <code>&lt;id&gt;</code> принимает:</p>
+<ul>
+<li>номер <code>Q#</code> из плейлиста (<code>10</code>, <code>10.5</code>, <code>Q10</code>);</li>
+<li>или 1-based номер строки (<code>5</code> или явно <code>#5</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Доступ</th>
+<th>Описание и примеры</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cue list [filter]</code></td>
+<td><code>ReadOnly</code></td>
+<td>Таблица плейлиста (индекс, <code>Q#</code>, тип, состояние <code>PLAYING</code>/<code>PAUSED</code>/<code>FADING</code>/<code>IDLE</code>/<code>MISSING</code>, позиция/длина, имя). Фильтр ищет по имени, номеру <code>Q#</code> или типу (<code>audio</code>, <code>rcp</code>, <code>osc</code>, <code>midi</code>).&lt;br&gt;Примеры: <code>cue list</code>, <code>cue list rcp</code>, <code>cue list гром</code></td>
+</tr>
+<tr>
+<td><code>cue active</code></td>
+<td><code>ReadOnly</code></td>
+<td>Показать только играющие, поставленные на паузу или затухающие кью с текущей позицией, громкостью и аудио-слотом.</td>
+</tr>
+<tr>
+<td><code>cue info &lt;id&gt;</code></td>
+<td><code>ReadOnly</code></td>
+<td>Подробная карточка кью: тип, состояние, путь к файлу и наличие на диске (<code>[EXISTS]</code>/<code>[MISSING]</code>), режим кэша (<code>FULL RAM</code>/<code>HEAD RAM</code>/<code>STREAM</code>), тайминги (<code>Start</code>/<code>End</code>/<code>Len</code>), громкость/панорама/фейды/петли, список всех <code>CuePoints</code> (тайминг, действие, целевое <code>Q#</code>, <code>RELOAD</code>, статус <code>ARMED</code>/<code>FIRED</code>), число команд OSC/MIDI/RCP.</td>
+</tr>
+<tr>
+<td><code>cue go &lt;id&gt;</code> / <code>go [id]</code></td>
+<td><code>Active</code></td>
+<td>Запустить указанное кью; команда <code>go</code> без аргументов запускает следующее кью (<code>playNextCue</code>).&lt;br&gt;Примеры: <code>go</code>, <code>go Q15</code>, <code>cue go #3</code></td>
+</tr>
+<tr>
+<td><code>cue stop &lt;id&gt;</code> / <code>stop [all | id]</code></td>
+<td><code>Active</code></td>
+<td>Остановить конкретное кью или все кью (<code>stop</code> / <code>stop all</code>).&lt;br&gt;Примеры: <code>stop all</code>, <code>stop Q15</code></td>
+</tr>
+<tr>
+<td><code>cue fade &lt;id&gt; [sec]</code> / <code>fade [all | id] [sec]</code></td>
+<td><code>Active</code></td>
+<td>Запустить плавный фейд-аут конкретного кью на <code>sec</code> секунд (или штатное время фейда) либо <code>Fade All</code>.&lt;br&gt;Примеры: <code>fade all</code>, <code>fade Q4 2.5</code></td>
+</tr>
+<tr>
+<td><code>cue select &lt;id&gt;</code></td>
+<td><code>Active</code></td>
+<td>Выделить кью в плейлисте и прокрутить таблицу к нему.</td>
+</tr>
+<tr>
+<td><code>pause</code></td>
+<td><code>Active</code></td>
+<td>Переключить паузу активного воспроизведения (<code>pauseCue</code>).</td>
+</tr>
+<tr>
+<td><code>toggle list</code></td>
+<td><code>ReadOnly</code></td>
+<td>Показать все Toggle-кью в шоу (<strong>OSC</strong>, <strong>MIDI</strong>, <strong>RCP</strong>, <strong>Macros</strong>): номер <code>Q#</code>, тип и режим (<code>TOGGLE</code> / <code>FADE+TOG</code> / <code>SAME-KEY</code> / <code>2-KEYS</code> / <code>HOLD</code>), текущее состояние (<code>ON</code> / <code>OFF</code>, а также прогресс активного фейда) и сводку.</td>
+</tr>
+<tr>
+<td><code>toggle set &lt;q#|all&gt; &lt;on|off|flip&gt; [--silent]</code></td>
+<td><code>Active</code></td>
+<td>Перевести конкретное Toggle-кью или все Toggle-кью (<code>all</code>) в <code>on</code>, <code>off</code> или <code>flip</code>. По умолчанию работает в режиме <code>Set &amp; Execute</code> (идемпотентно, с отправкой/фейдом, без чужих <code>On Start</code>/<code>On End</code>); флаг <code>--silent</code> (<code>-s</code>) меняет только внутреннее состояние без отправки команд. Защищено <code>FedorWall</code>.&lt;br&gt;Примеры:&lt;br&gt;• <code>toggle list</code>&lt;br&gt;• <code>toggle set all off --silent</code>&lt;br&gt;• <code>toggle set Q14 on</code>&lt;br&gt;• <code>toggle set all off --force</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-внешние-протоколы-protocols">4.4. Внешние протоколы (<code>Protocols</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Доступ</th>
+<th>Описание и примеры</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>osc status</code></td>
+<td><code>ReadOnly</code></td>
+<td>Статус мастера OSC-входа (<code>ON</code>/<code>MUTED</code>), сводка и подробный список всех именованных входящих OSC-слотов (<code>[idx] Имя @ IP:порт [BOUND/FAILED/MUTED/DISABLED]</code>), а также список всех исходящих OSC-слотов (<code>[idx] Имя -&gt; IP:порт</code>).</td>
+</tr>
+<tr>
+<td><code>osc send &lt;slot|ip:port&gt; &lt;addr&gt; [args...]</code></td>
+<td><code>Active</code></td>
+<td>Отправить тестовый OSC-пакет через настроенный слот или напрямую на <code>IP:порт</code>. Аргументы определяются автоматически (<code>int</code>/<code>float</code>/<code>string</code>), либо задаются явно префиксами <code>i:</code>, <code>f:</code>, <code>s:</code>.&lt;br&gt;Примеры:&lt;br&gt;• <code>osc send 0 /eos/go</code>&lt;br&gt;• <code>osc send 0 /ch/01/mix/fader 0.75</code>&lt;br&gt;• <code>osc send 192.168.1.50:8000 /cue/label &quot;Act 2&quot; i:1</code></td>
+</tr>
+<tr>
+<td><code>midi list</code></td>
+<td><code>ReadOnly</code></td>
+<td>Список сконфигурированных MIDI-выходов (<code>midiDevices</code>, статус подключения и <code>[ON]</code>/<code>[OFF]</code>), MIDI-входов (<code>midiInputSlots</code>) и всех доступных системных MIDI-портов Windows.</td>
+</tr>
+<tr>
+<td><code>midi send &lt;slot&gt; cc &lt;ch&gt; &lt;cc&gt; &lt;val&gt;</code></td>
+<td><code>Active</code></td>
+<td>Отправить MIDI Control Change (<code>ch</code>: 1–16, <code>cc</code>: 0–127, <code>val</code>: 0–127).&lt;br&gt;Пример: <code>midi send 0 cc 1 7 100</code></td>
+</tr>
+<tr>
+<td><code>midi send &lt;slot&gt; note &lt;ch&gt; &lt;note&gt; &lt;vel&gt; [ms]</code></td>
+<td><code>Active</code></td>
+<td>Отправить MIDI Note On с автоматическим Note Off через <code>ms</code> мс (по умолчанию <code>150</code> мс; при <code>vel=0</code> отправляется Note Off).&lt;br&gt;Пример: <code>midi send 0 note 1 60 127 200</code></td>
+</tr>
+<tr>
+<td><code>midi send &lt;slot&gt; pc &lt;ch&gt; &lt;prog&gt;</code></td>
+<td><code>Active</code></td>
+<td>Отправить MIDI Program Change (<code>prog</code>: 0–127).&lt;br&gt;Пример: <code>midi send 0 pc 1 12</code></td>
+</tr>
+<tr>
+<td><code>rcp status</code></td>
+<td><code>ReadOnly</code></td>
+<td>Список настроенных пультов Yamaha RCP (имя, семейство QL5/TF5, IP:порт, статус TCP <code>CONNECTED</code>/<code>OFFLINE</code>, <code>[ON]</code>/<code>[OFF]</code>).</td>
+</tr>
+<tr>
+<td><code>rcp send &lt;slot&gt; &lt;raw_command...&gt;</code></td>
+<td><code>Active</code></td>
+<td>Отправить сырую текстовую команду Yamaha RCP в TCP-слот.&lt;br&gt;Примеры:&lt;br&gt;• <code>rcp send 0 devstatus runmode</code>&lt;br&gt;• <code>rcp send 0 set MIXER:Current/InCh/Fader/On 0 0 1</code>&lt;br&gt;• <code>rcp send 0 get MIXER:Current/InCh/Fader/Level 0 0</code></td>
+</tr>
+<tr>
+<td><code>dmx status</code></td>
+<td><code>ReadOnly</code></td>
+<td>Диагностика uDMX (условный хук <code>#if PTS_ENABLE_DMX</code>; пока модуль света отключён в сборке, честно сообщает об этом).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45-резервирование-pts-synclink-20-protocols">4.5. Резервирование PTs SyncLink 2.0 (<code>Protocols</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Доступ</th>
+<th>Описание и примеры</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sync status</code></td>
+<td><code>ReadOnly</code></td>
+<td>Подробный статус SyncLink 2.0: роль (<code>Master</code>/<code>Standby</code>/<code>Off</code>), режим (<code>Takeover</code>/<code>Double</code>), порты (<code>Data :port</code> / <code>Control :port+1</code> / локальный порт прослушивания), здоровье UDP-сокета, <code>Instance ID</code>, эпоха (<code>Epoch</code>), статус <code>Audio Mute</code> и <code>ReadOnly Lock</code>, а также обратная связь от пира (<code>ONLINE</code>/<code>OFFLINE</code>, <code>RTT</code>, <code>Match</code>, <code>PeerMuted</code>, <code>PeerActiveCues</code>).</td>
+</tr>
+<tr>
+<td><code>sync stats</code></td>
+<td><code>ReadOnly</code></td>
+<td>Счётчики пакетов и телеметрия: <code>Heartbeats (TX/RX)</code>, <code>Commands (TX/RX)</code>, <code>Cue XML (TX/RX)</code>, <code>ChunkDrops</code>, <code>ACKs (TX/RX)</code>, <code>LastRTT</code>, <code>DriftFixes</code>, <code>Takeovers</code>, <code>Demotions</code>.</td>
+</tr>
+<tr>
+<td><code>sync hash</code></td>
+<td><code>ReadOnly</code></td>
+<td>Сравнение структурного хеша проекта и 4 подхешей подсистем (<code>struct</code>, <code>params</code>, <code>cart</code>, <code>sched</code>) между локальной и удалённой машинами — позволяет сразу увидеть причину <code>PROJECT MISMATCH</code>.</td>
+</tr>
+<tr>
+<td><code>sync ping</code> / <code>sync test</code></td>
+<td><code>ReadOnly</code></td>
+<td>Отправить немедленный проверочный зонд <code>/pts/sync/ping</code> (с Master) или <code>/pts/sync/ack</code> (со Standby) для замера RTT и проверки прохождения UDP.</td>
+</tr>
+<tr>
+<td><code>sync role &lt;off|master|standby&gt;</code></td>
+<td><code>Active</code></td>
+<td>Переключить роль SyncLink на лету с немедленным применением мьюта/блокировки. На Standby (где включён <code>SYNC: RO</code>) требует <code>--force</code>.&lt;br&gt;Пример: <code>sync role master</code> или <code>sync role off --force</code></td>
+</tr>
+<tr>
+<td><code>sync mode &lt;takeover|double&gt;</code></td>
+<td><code>Active</code></td>
+<td>Переключить режим работы резерва (<code>Takeover</code> — горячий резерв со звуком в mute и подавлением внешних посылов; <code>Double</code> — «близнец» с живыми выходами).</td>
+</tr>
+<tr>
+<td><code>sync target &lt;ip&gt; [port]</code></td>
+<td><code>Active</code></td>
+<td>Задать IP и базовый UDP-порт второй машины (обратный канал автоматически использует <code>port + 1</code>). Поддерживается формат <code>ip:port</code>.&lt;br&gt;Примеры: <code>sync target 192.168.1.20 7007</code>, <code>sync target 127.0.0.1:7017</code></td>
+</tr>
+<tr>
+<td><code>sync failover &lt;manual|auto&gt; [timeoutMs]</code></td>
+<td><code>Active</code></td>
+<td>Выбрать ручной или автоматический перехват и (опционально) задать таймаут потери связи в мс (<code>150–10000</code>).</td>
+</tr>
+<tr>
+<td><code>sync resync</code></td>
+<td><code>Active</code></td>
+<td>Принудительно переотправить с Master на Standby XML всех кью, глобальные параметры, логический микс шин <code>MasterPatch</code> и сетку <code>Cart Machine</code>.</td>
+</tr>
+<tr>
+<td><code>sync takeover</code></td>
+<td><code>Active</code></td>
+<td>Выполнить ручной перехват управления на Standby (перевод в Master с повышением <code>Epoch</code> и отправкой анти-split-brain <code>/pts/sync/demote</code> старому Master). На Standby вызывается с <code>--force</code>: <code>sync takeover --force</code>.</td>
+</tr>
+<tr>
+<td><code>sync reset-stats</code></td>
+<td><code>Active</code></td>
+<td>Обнулить счётчики телеметрии SyncLink (<code>TX/RX</code>, <code>DriftFixes</code>, <code>ChunkDrops</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="46-macros-cue-и-таргетинг-окон-windows-v1442">4.6. Macros Cue и таргетинг окон Windows (v1.4.42)</h3>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Доступ</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>macro status [q#]</code></td>
+<td><code>ReadOnly</code></td>
+<td>Показать все (или конкретное) Macro Cue в плейлисте: клавишу ON/OFF, состояние Toggle (<code>ON</code>/<code>OFF</code>), режим и метод доставки (<code>BG/KEY</code>, <code>BG/CHAR</code>, <code>BG/KEY+CHAR</code>, <code>FOCUS</code>), целевой процесс и дочернее окно, живой статус (<code>READY</code> / <code>CHILD MISSING</code> / <code>NOT RUNNING</code> / <code>ADMIN REQ</code>) и адреса <code>OSC ON</code> / <code>OSC OFF</code>.</td>
+</tr>
+<tr>
+<td><code>macro windows</code></td>
+<td><code>ReadOnly</code></td>
+<td>Вывести список всех видимых целевых окон Windows (процесс, класс окна, заголовок, флаги <code>[ACTIVE]</code>, <code>[MIN]</code>, <code>[ADMIN]</code>).</td>
+</tr>
+<tr>
+<td><code>macro tree &lt;process&gt; [filter]</code></td>
+<td><code>ReadOnly</code></td>
+<td>Распарсить и вывести дерево дочерних окон (контролов) указанного процесса с отступами по глубине, классом, <code>#индексом</code>, <code>Control ID</code>, размерами <code>WxH</code> и заголовком (до 120 строк; используйте <code>[filter]</code> для поиска по классу/имени/ID).</td>
+</tr>
+<tr>
+<td><code>macro test &lt;q#&gt; [on|off]</code></td>
+<td><code>Active</code></td>
+<td>Тестово запустить Macro Cue (или принудительно отправить <code>on</code> / <code>off</code> для Toggle-кью).</td>
+</tr>
+<tr>
+<td><code>macro reset &lt;q#|all&gt;</code></td>
+<td><code>Active</code></td>
+<td>Сбросить состояние Macro Toggle в <code>OFF</code> внутри PTs без отправки нажатия клавиши (для ручной ресинхронизации при расхождении с целевым софтом).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="47-dsp-эффекты-cue-fx-rack-и-master-output-dsp-v1445">4.7. DSP-эффекты (Cue FX Rack и Master Output DSP) (v1.4.45)</h3>
+<p>Алиас: <code>fx</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Доступ</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dsp status</code></td>
+<td><code>ReadOnly</code></td>
+<td>Сводка по всем DSP-рэкам кью в плейлисте (число кью с эффектами, активных/выключенных модулей, кью в режиме Global A/B Bypass, число подготовленных каналов) и активным стадиям <code>Master Output DSP</code> (EQ / Comp / Limiter).</td>
+</tr>
+<tr>
+<td><code>dsp cue &lt;q#&gt;</code></td>
+<td><code>ReadOnly</code></td>
+<td>Подробный разбор DSP-цепочки конкретного кью: статус <code>Global Bypass</code>, частота дискретизации и число подготовленных каналов (<code>1..32</code>), список всех модулей по индексам, их параметры (Soft Knee, Lookahead/Zero-Latency, Ping-Pong/Stereo и т.д.) и живая телеметрия <code>GR</code> / <code>Out</code> для Compressor и Limiter.</td>
+</tr>
+<tr>
+<td><code>dsp out [index]</code></td>
+<td><code>ReadOnly</code></td>
+<td>Состояние <code>Master Output DSP</code> по всем активным физическим выходам (или конкретному выходу по 1-based индексу): группа шины, статус <code>EQ</code> / <code>Comp</code> / <code>Limiter</code>, пороги и живой <code>GR</code> (дБ).</td>
+</tr>
+<tr>
+<td><code>dsp bypass &lt;q#&gt; &lt;on|off|toggle&gt; [modIndex]</code></td>
+<td><code>Active</code></td>
+<td>Бесшовное (<code>click-free</code>, 7 мс кроссфейд) переключение <code>Global Rack Bypass</code> для кью <code>q#</code> (если <code>modIndex</code> не указан) или обхода конкретного модуля <code>[modIndex]</code> в цепи. Защищено <code>FedorWall</code> (во время спектакля требует <code>--force</code>).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Примеры использования:</strong></p>
+<pre><code class="language-text">dsp status                 # проверить активные DSP-цепи и Output DSP
+dsp cue 12                 # посмотреть модули, канальность и GR у Q#12
+dsp out                    # проверить компрессоры/лимитеры на всех выходах
+dsp bypass 12 toggle       # A/B сравнение без щелчка (вся цепь Q#12)
+dsp bypass 12 on 1         # бесшовно выключить модуль #1 в цепи Q#12
+</code></pre>
+<h3 id="48-сайдчейн-дакинг-sidechain-to-v1452">4.8. Сайдчейн-дакинг (<code>Sidechain TO</code>) (v1.4.52)</h3>
+<p>Алиас: <code>sc</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Доступ</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sidechain status</code></td>
+<td><code>ReadOnly</code></td>
+<td>Сводка по всем кью с включённым сайдчейн-дакингом: слот, режим цели (<code>AllOther</code> / <code>Cues/Groups</code> / <code>Outputs</code>), параметры дакера (<code>Thresh</code>, <code>Depth</code>, <code>A/H/R</code>), живой исходящий <code>GR</code> (дБ), а также список кью, которые приглушаются прямо сейчас (<code>DUCKED</code>).</td>
+</tr>
+<tr>
+<td><code>sidechain cue &lt;q#&gt;</code></td>
+<td><code>ReadOnly</code></td>
+<td>Подробная инспекция сайдчейна для конкретного кью: статус (<code>ENABLED</code>/<code>OFF</code>), назначенный слот, режим и список целей (кью, группы или выходы), все 5 параметров дакера и живая телеметрия <code>Outgoing GR</code> / <code>Incoming Duck</code>.</td>
+</tr>
+<tr>
+<td><code>sidechain set &lt;q#&gt; &lt;on|off|toggle&gt;</code></td>
+<td><code>Active</code></td>
+<td>Включить, выключить или переключить сайдчейн-дакинг на аудио- или плейлист-кью <code>q#</code> с мгновенной пересборкой lock-free таблицы маршрутизации. Защищено <code>FedorWall</code> (требует <code>--force</code>).</td>
+</tr>
+<tr>
+<td><code>sidechain preset &lt;q#&gt; &lt;voiceover|softbg|hardduck|always&gt;</code></td>
+<td><code>Active</code></td>
+<td>Применить быстрый театральный пресет дакера (<code>voiceover</code>, <code>softbg</code>, <code>hardduck</code>, <code>always</code>) к кью <code>q#</code> и включить сайдчейн. Защищено <code>FedorWall</code>.</td>
+</tr>
+<tr>
+<td><code>sidechain reset</code></td>
+<td><code>Active</code></td>
+<td>Принудительно пересобрать таблицу маршрутизации сайдчейна и сбросить все слоты подавления в <code>0.0 дБ</code> (аварийный возврат громкости). Защищено <code>FedorWall</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Примеры использования:</strong></p>
+<pre><code class="language-text">sidechain status                 # посмотреть все активные источники сайдчейна и приглушаемые кью
+sc cue A3                        # проверить порог, глубину, цели и живой GR на кью A3
+sc preset A3 voiceover           # применить пресет диктора (-24 дБ / -12 дБ) к A3
+sc set A3 off --force            # экстренно выключить сайдчейн на A3 под FedorWall
+sc reset --force                 # мгновенно сбросить все слоты подавления в 0 дБ
+</code></pre>
+<hr />
+<h2 id="5-практические-сценарии-playbooks">5. Практические сценарии (Playbooks)</h2>
+<h3 id="сценарий-1-щелчки-или-xrun-на-репетиции">Сценарий 1: Щелчки или xrun на репетиции</h3>
+<pre><code class="language-text">audio status          # проверить драйвер (ASIO/WASAPI), sample rate и размер буфера
+audio xrun            # узнать тип дропаута (Driver XRun, Render Overrun или Stream Underrun)
+audio cache           # проверить, загружены ли треки в RAM-кэш
+sysinfo               # проверить, не перешёл ли ноутбук на батарею и какой таймер ОС
+audio reset-xrun      # обнулить счётчики перед повторным прогоном
+</code></pre>
+<p>Если звук «отвалился» из-за USB-карты, можно выполнить <code>audio restart</code> без перезапуска программы.</p>
+<h3 id="сценарий-2-проверка-связи-с-yamaha-ql5-tf5-и-световым-пультом-до-начала-репетиции">Сценарий 2: Проверка связи с Yamaha QL5 / TF5 и световым пультом до начала репетиции</h3>
+<pre><code class="language-text">rcp status
+rcp send 0 devstatus runmode
+osc status
+osc send 0 /eos/ping
+midi list
+midi send 0 cc 1 1 64
+</code></pre>
+<p>Все ответы пульта (<code>RCP_IN</code>) и исходящие посылки сразу видны в том же окне <code>CONSOLE</code>.</p>
+<h3 id="сценарий-3-инспекция-во-время-спектакля-fedorwall-включён">Сценарий 3: Инспекция во время спектакля (FedorWall включён)</h3>
+<pre><code class="language-text">status                # общее состояние (безопасно под FedorWall)
+cue active            # какие треки/кью сейчас играют и на какой секунде
+cue info Q24          # проверить, существует ли файл на диске и в RAM ли он
+log tail 20 ERR       # проверить, были ли ошибки за последние минуты
+</code></pre>
+<h3 id="сценарий-4-сбор-отчёта-для-удалённой-поддержки">Сценарий 4: Сбор отчёта для удалённой поддержки</h3>
+<pre><code class="language-text">diag dump desktop     # сохранит PTs_Diag_YYYYMMDD_HHMMSS.txt на Рабочий стол
+</code></pre>
+<p>или</p>
+<pre><code class="language-text">diag dump clipboard   # сразу вставить Ctrl+V в чат поддержки / мессенджер
+</code></pre>
+<h3 id="сценарий-5-проверка-pts-synclink-20-два-компьютера-или-локальный-тест-в-двух-окнах">Сценарий 5: Проверка PTs SyncLink 2.0 (два компьютера или локальный тест в двух окнах)</h3>
+<p>На Master:</p>
+<pre><code class="language-text">sync target 192.168.1.21 7007
+sync role master
+sync status           # убедиться, что Peer [ONLINE], Match=OK и показан RTT
+sync hash             # проверить совпадение struct / params / cart / sched
+sync resync           # при необходимости принудительно дослать все параметры
+</code></pre>
+<p>На Standby (так как на резерве активен <code>SYNC: RO</code>, активные команды подтверждаются через <code>--force</code>):</p>
+<pre><code class="language-text">sync status           # убедиться: STANDBY: linked (muted), Audio Mute: MUTED
+sync stats            # проверить RX Heartbeats/Commands/XML и ChunkDrops=0
+sync takeover --force # тестовый перехват -&gt; Standby станет Master (Epoch+1), старый Master уйдёт в Standby
+</code></pre>
+<h3 id="сценарий-6-управление-и-диагностика-webremote-20-web">Сценарий 6: Управление и диагностика WebRemote 2.0 (<code>web</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Доступ</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web status</code></td>
+<td><code>ReadOnly</code></td>
+<td>Состояние HTTP-сервера (<code>RUNNING</code>/<code>STOPPED</code>), порт, статус <strong>UDP Discovery (<code>:48080</code>)</strong> для Android-приложения <code>PTs Remote</code>, PIN, ReadOnly-блок, число активных клиентов и последняя ошибка bind.</td>
+</tr>
+<tr>
+<td><code>web clients</code></td>
+<td><code>ReadOnly</code></td>
+<td>Список подключённых устройств (IP, роль <code>operator</code>/<code>monitor</code>, статус <code>ACTIVE</code>/<code>IDLE</code>, User-Agent).</td>
+</tr>
+<tr>
+<td><code>web start [port]</code></td>
+<td><code>Active</code></td>
+<td>Включить и запустить WebRemote (опционально на другом TCP-порту) с сохранением в <code>settings.xml</code>.</td>
+</tr>
+<tr>
+<td><code>web stop</code></td>
+<td><code>Active</code></td>
+<td>Остановить WebRemote и отключить его в настройках.</td>
+</tr>
+<tr>
+<td><code>web pin &lt;code|off&gt;</code></td>
+<td><code>Active</code></td>
+<td>Задать или отключить PIN-код для роли Оператора (<code>/</code>). Режим Монитора (<code>/monitor</code>) всегда остаётся Read-Only без PIN.</td>
+</tr>
+</tbody>
+</table>
+<p>Примеры:</p>
+<pre><code class="language-text">web status            # проверить, слушает ли порт и включён ли PIN
+web clients           # увидеть, какие телефоны/планшеты подключены как operator / monitor
+web pin 1234          # защитить пульт Оператора PIN-кодом 1234
+web pin off           # снять PIN-код
+web start 8090        # перенести WebRemote на порт 8090
+</code></pre>
+<hr />
+<h2 id="6-правило-развития-консоли-для-разработчиков-и-агентов">6. Правило развития консоли (для разработчиков и агентов)</h2>
+<p>При добавлении нового функционала в PTs (нового протокола, движка, сетевого сервиса, режима воспроизведения или системной службы), если функционал совместим с диагностикой или управлением:</p>
+<ol>
+<li>Подключать к <code>DebugConsoleService</code> (в <code>Source/Services/DebugConsoleCommands.cpp</code>) как минимум <code>ReadOnly</code>-команду инспекции состояния (и при необходимости <code>Active</code>-команду тестирования под защитой <code>FedorWall</code>).</li>
+<li>Добавлять краткую строку состояния новой подсистемы в <code>status</code> и <code>diag dump</code>.</li>
+<li>Обновлять настоящий справочник <code>docs/Debug_Console_Guide_RU.md</code> и его копию <code>G:\Мой диск\PTs\PTs_Debug_Console_RU.md</code>.</li>
+</ol>
+</article>
+      <footer class="doc-footer">
+        <span>&copy; 2026 Vladimir Sviridov &middot; PTs 1.5.0 [Lyrebird]</span>
+        <span class="spacer"></span>
+        <a href="markdown/Debug_Console_Guide_RU.md">Markdown</a>
+        <a href="https://t.me/PTSHOWSS" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://github.com/KoshkuPoteryali/PTShowSS" target="_blank" rel="noopener">GitHub</a>
+      </footer>
+    </div>
+  </section></main>
+</div>
+</body></html>
