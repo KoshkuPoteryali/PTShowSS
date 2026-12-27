@@ -1,8 +1,17 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Questions & Show Workflows / Вопросы и обсуждения
+  - name: Telegram Channel (@PTSHOWSS) / Телеграм-канал проекта
+    url: https://t.me/PTSHOWSS
+    about: Новости релизов, тестовые сборки, живое общение и помощь с настройкой шоу / Release news, test builds & booth Q&A.
+  - name: Online Operator Manual v1.5 / Руководство оператора (RU / EN)
+    url: https://koshkupoteryali.github.io/PTShowSS/
+    about: Полное двуязычное руководство v1.5 (24 главы + справочник портов и Debug Console) / 24-chapter interactive manual.
+  - name: Support on Boosty / Поддержать на Boosty
+    url: https://boosty.to/ptshowss
+    about: Поддержать независимую разработку PTs на Boosty / Support independent PTs development on Boosty.
+  - name: Support on Lava.top / Поддержать на Lava.top
+    url: https://app.lava.top/protheatreshow
+    about: Поддержать разработку PTs на Lava.top (международная поддержка) / International support via Lava.top.
+  - name: Questions & Show Workflows / Обсуждения на GitHub
     url: https://github.com/KoshkuPoteryali/PTShowSS/discussions
     about: Ask questions, share show setups, or discuss ideas in GitHub Discussions.
-  - name: Online Operator Manual / Руководство оператора
-    url: https://koshkupoteryali.github.io/PTShowSS/
-    about: Check the 21-chapter bilingual manual (EN / RU) first.
